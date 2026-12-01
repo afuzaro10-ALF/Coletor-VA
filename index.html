@@ -84,7 +84,7 @@
                         </div>
                         <div>
                             <label id="lblDescricao" class="block text-xs font-semibold text-gray-600 mb-1">Descrição</label>
-                            <input type="text" id="campoDescricao" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none">
+                            <input type="text" id="campoDescricao" readonly placeholder="Informe a descrição" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none">
                         </div>
                     </div>
 
@@ -95,11 +95,15 @@
                         </div>
                         <div>
                             <label id="lblLinha" class="block text-xs font-semibold text-gray-600 mb-1">Linha</label>
-                            <input type="text" id="campoLinha" readonly placeholder="Informe a linha" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none">
+                            <select id="campoLinha" disabled class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none">
+                                <option value="">Selecione a linha...</option>
+                            </select>
                         </div>
                         <div>
                             <label id="lblFamilia" class="block text-xs font-semibold text-gray-600 mb-1">Família</label>
-                            <input type="text" id="campoFamilia" readonly placeholder="Informe a família" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none">
+                            <select id="campoFamilia" disabled class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none">
+                                <option value="">Selecione a família...</option>
+                            </select>
                         </div>
                     </div>
 
@@ -117,11 +121,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-600 mb-1">Quantidade</label>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Quantidade <span class="text-red-600">*</span></label>
                         <input type="number" id="campoQtd" value="1" min="1" oninput="calcularTotalFinanceiro()" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-gray-600 mb-1">Data de Validade</label>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Data de Validade <span class="text-red-600">*</span></label>
                         <input type="date" id="campoValidade" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm font-semibold">
                     </div>
                 </div>
@@ -143,6 +147,8 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz4npNC4Bhx3cGbiuhdozsSr2-aRslAMtXm736wN74axZSmQh4Q-IqEWJAw2Na8I8uO/exec";
         
         let baseProdutos = {};
+        let listaLinhas = [];
+        let listaFamilias = [];
         let credenciaisLojas = {}; 
         let usuarioLogado = "";
         let lojaSessao = "";
@@ -269,6 +275,21 @@
             window.location.href = window.location.pathname; 
         }
 
+        function popularSelect(selectId, opcoes, placeholderTexto, valorExtra = "") {
+            const select = document.getElementById(selectId);
+            const valores = [...opcoes];
+            if (valorExtra && !valores.includes(valorExtra)) {
+                valores.unshift(valorExtra);
+            }
+            select.innerHTML = `<option value="">${placeholderTexto}</option>`;
+            valores.forEach(val => {
+                const opt = document.createElement("option");
+                opt.value = val;
+                opt.textContent = val;
+                select.appendChild(opt);
+            });
+        }
+
         function inicializarBaseCadastro() {
             fetch(CADASTRO_URL)
                 .then(response => response.text())
@@ -285,11 +306,19 @@
                     const idxFam = cabecalho.indexOf('familia');
                     const idxCusto = cabecalho.indexOf('custo');
 
+                    const setLinhas = new Set();
+                    const setFamilias = new Set();
+
                     for (let i = 1; i < linhas.length; i++) {
                         if (!linhas[i].trim()) continue;
                         
                         const colunas = linhas[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^["']|["']$/g, '').trim());
                         
+                        const linhaVal = idxLinha !== -1 ? (colunas[idxLinha] || '').trim() : '';
+                        const familiaVal = idxFam !== -1 ? (colunas[idxFam] || '').trim() : '';
+                        if (linhaVal) setLinhas.add(linhaVal);
+                        if (familiaVal) setFamilias.add(familiaVal);
+
                         let codigo = colunas[idxCod];
                         if (codigo) {
                             codigo = codigo.replace(/^["']|["']$/g, '').trim();
@@ -298,12 +327,19 @@
                                 item: colunas[idxItem] || '',
                                 descricao: colunas[idxDesc] || '',
                                 fornecedor: colunas[idxForn] || '',
-                                linha: colunas[idxLinha] || '',
-                                familia: colunas[idxFam] || '',
+                                linha: linhaVal,
+                                familia: familiaVal,
                                 custo: colunas[idxCusto] ? parseFloat(colunas[idxCusto].replace(/\./g, '').replace(',', '.')) || 0 : 0
                             };
                         }
                     }
+
+                    listaLinhas = Array.from(setLinhas).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                    listaFamilias = Array.from(setFamilias).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+                    popularSelect("campoLinha", listaLinhas, "Selecione a linha...");
+                    popularSelect("campoFamilia", listaFamilias, "Selecione a família...");
+
                     console.log("Base de produtos carregada com sucesso. Total:", Object.keys(baseProdutos).length);
                 })
                 .catch(err => console.error("Erro ao ler aba Cadastro:", err));
@@ -369,42 +405,64 @@
             return parseFloat(limpo) || 0;
         }
 
-        function configurarModoEdicao(permitirTodos) {
-            const camposBloqueaveisQuandoCadastrado = [
-                { id: 'campoItem', lbl: 'lblItem', baseLabel: 'Item' },
-                { id: 'campoDescricao', lbl: 'lblDescricao', baseLabel: 'Descrição' },
-                { id: 'campoLinha', lbl: 'lblLinha', baseLabel: 'Linha' },
-                { id: 'campoFamilia', lbl: 'lblFamilia', baseLabel: 'Família' }
-            ];
-
-            camposBloqueaveisQuandoCadastrado.forEach(item => {
-                const input = document.getElementById(item.id);
-                const label = document.getElementById(item.lbl);
-                if (permitirTodos) {
-                    input.readOnly = false;
-                    input.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
-                    label.innerHTML = `${item.baseLabel} <span class="text-[10px] text-red-600">(Editável)</span>`;
-                } else {
-                    input.readOnly = true;
-                    input.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
-                    label.innerHTML = item.baseLabel;
-                }
-            });
-
-            // Fornecedor e Custo Unitário permanecem sempre editáveis
+        function configurarModoCampos(naoCadastrado) {
+            const itemInput = document.getElementById('campoItem');
+            const itemLbl = document.getElementById('lblItem');
+            const descInput = document.getElementById('campoDescricao');
+            const descLbl = document.getElementById('lblDescricao');
             const fornInput = document.getElementById('campoFornecedor');
             const fornLbl = document.getElementById('lblFornecedor');
+            const linhaSelect = document.getElementById('campoLinha');
+            const linhaLbl = document.getElementById('lblLinha');
+            const famSelect = document.getElementById('campoFamilia');
+            const famLbl = document.getElementById('lblFamilia');
             const custoInput = document.getElementById('campoCustoUnitario');
             const custoLbl = document.getElementById('lblCustoUnitario');
 
-            if (permitirTodos) {
+            if (naoCadastrado) {
+                // Item não cadastrado: Descrição, Fornecedor, Linha, Família e Custo Unitário são obrigatórios
+                itemInput.readOnly = true;
+                itemInput.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-600 focus:outline-none";
+                itemLbl.innerHTML = `Item`;
+
+                descInput.readOnly = false;
+                descInput.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
+                descLbl.innerHTML = `Descrição <span class="text-red-600">*</span>`;
+
                 fornInput.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
-                fornLbl.innerHTML = `Fornecedor <span class="text-[10px] text-red-600">(Editável)</span>`;
+                fornLbl.innerHTML = `Fornecedor <span class="text-red-600">*</span>`;
+
+                linhaSelect.disabled = false;
+                linhaSelect.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
+                linhaLbl.innerHTML = `Linha <span class="text-red-600">*</span>`;
+
+                famSelect.disabled = false;
+                famSelect.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
+                famLbl.innerHTML = `Família <span class="text-red-600">*</span>`;
+
                 custoInput.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-bold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
-                custoLbl.innerHTML = `Custo Unitário (R$) <span class="text-[10px] text-red-600">(Editável)</span>`;
+                custoLbl.innerHTML = `Custo Unitário (R$) <span class="text-red-600">*</span>`;
             } else {
+                // Item cadastrado: mantém dados da base e permite ajuste manual em Fornecedor e Custo
+                itemInput.readOnly = true;
+                itemInput.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
+                itemLbl.innerHTML = `Item`;
+
+                descInput.readOnly = true;
+                descInput.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
+                descLbl.innerHTML = `Descrição`;
+
                 fornInput.className = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none";
                 fornLbl.innerHTML = `Fornecedor <span class="text-[10px] text-blue-600">(Editável)</span>`;
+
+                linhaSelect.disabled = true;
+                linhaSelect.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
+                linhaLbl.innerHTML = `Linha`;
+
+                famSelect.disabled = true;
+                famSelect.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
+                famLbl.innerHTML = `Família`;
+
                 custoInput.className = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg font-bold text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none";
                 custoLbl.innerHTML = `Custo Unitário (R$) <span class="text-[10px] text-blue-600">(Editável)</span>`;
             }
@@ -426,7 +484,10 @@
                 statusTxt.innerText = "Dados do Cadastro Localizado";
                 statusTxt.className = "text-xs font-bold text-blue-600 uppercase tracking-wider block";
 
-                configurarModoEdicao(false);
+                popularSelect("campoLinha", listaLinhas, "Selecione a linha...", prod.linha);
+                popularSelect("campoFamilia", listaFamilias, "Selecione a família...", prod.familia);
+
+                configurarModoCampos(false);
 
                 document.getElementById('campoItem').value = prod.item;
                 document.getElementById('campoDescricao').value = prod.descricao;
@@ -441,12 +502,15 @@
             } else {
                 produtoEncontrado = false;
                 card.className = "p-4 bg-red-50 rounded-xl border border-red-200 space-y-3";
-                statusTxt.innerText = "⚠️ Produto não cadastrado — Preencha todos os campos manualmente";
+                statusTxt.innerText = "⚠️ Produto não cadastrado — Preencha os campos obrigatórios (*)";
                 statusTxt.className = "text-xs font-bold text-red-600 uppercase tracking-wider block";
 
-                configurarModoEdicao(true);
+                popularSelect("campoLinha", listaLinhas, "Selecione a linha...");
+                popularSelect("campoFamilia", listaFamilias, "Selecione a família...");
 
-                document.getElementById('campoItem').value = "";
+                configurarModoCampos(true);
+
+                document.getElementById('campoItem').value = "NÃO CADASTRADO";
                 document.getElementById('campoDescricao').value = "";
                 document.getElementById('campoFornecedor').value = "";
                 document.getElementById('campoLinha').value = "";
@@ -460,7 +524,9 @@
 
         function resetarCamposCadastro() {
             produtoEncontrado = false;
-            configurarModoEdicao(false);
+            popularSelect("campoLinha", listaLinhas, "Selecione a linha...");
+            popularSelect("campoFamilia", listaFamilias, "Selecione a família...");
+            configurarModoCampos(false);
             document.getElementById('campoCodigoColetado').value = '';
             document.getElementById('cardCadastro').className = "p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-3";
             document.getElementById('txtStatusCadastro').innerText = "Dados do Cadastro Localizado";
@@ -495,19 +561,53 @@
             const validadeInput = document.getElementById('campoValidade').value;
             const quantidade = parseInt(document.getElementById('campoQtd').value) || 0;
 
-            if (!codigo || quantidade <= 0 || !validadeInput) { alert("Preencha todos os campos corretamente."); return; }
+            const itemDigitado = document.getElementById('campoItem').value.trim();
+            const descricaoDigitada = document.getElementById('campoDescricao').value.trim();
+            const fornecedorDigitado = document.getElementById('campoFornecedor').value.trim();
+            const linhaSelecionada = document.getElementById('campoLinha').value.trim();
+            const familiaSelecionada = document.getElementById('campoFamilia').value.trim();
+            const custoTexto = document.getElementById('campoCustoUnitario').value.trim();
+            const custoNum = parseValorMonetario(custoTexto);
+
+            if (!codigo || quantidade <= 0 || !validadeInput) {
+                alert("Preencha Código, Quantidade e Data de Validade corretamente.");
+                return;
+            }
+
+            if (!produtoEncontrado) {
+                if (!descricaoDigitada) {
+                    alert("Para itens não cadastrados, a Descrição é obrigatória.");
+                    document.getElementById('campoDescricao').focus();
+                    return;
+                }
+                if (!fornecedorDigitado) {
+                    alert("Para itens não cadastrados, o Fornecedor é obrigatório.");
+                    document.getElementById('campoFornecedor').focus();
+                    return;
+                }
+                if (!linhaSelecionada) {
+                    alert("Para itens não cadastrados, selecione uma Linha.");
+                    document.getElementById('campoLinha').focus();
+                    return;
+                }
+                if (!familiaSelecionada) {
+                    alert("Para itens não cadastrados, selecione uma Família.");
+                    document.getElementById('campoFamilia').focus();
+                    return;
+                }
+                if (!custoTexto || custoNum <= 0) {
+                    alert("Para itens não cadastrados, informe um Custo Unitário (R$) válido maior que zero.");
+                    document.getElementById('campoCustoUnitario').focus();
+                    return;
+                }
+            }
 
             calcularTotalFinanceiro();
 
             const [ano, mes, dia] = validadeInput.split('-');
             const dataValidadeFormatada = `${dia}/${mes}/${ano}`;
 
-            const itemDigitado = document.getElementById('campoItem').value.trim();
-            const descricaoDigitada = document.getElementById('campoDescricao').value.trim();
-            const fornecedorDigitado = document.getElementById('campoFornecedor').value.trim();
-            const linhaDigitada = document.getElementById('campoLinha').value.trim();
-            const familiaDigitada = document.getElementById('campoFamilia').value.trim();
-            const custoUnitarioFormatado = parseValorMonetario(document.getElementById('campoCustoUnitario').value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const custoUnitarioFormatado = custoNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const totalPerdaCalculado = document.getElementById('campoTotalPerdaEstimada').value || "0,00";
 
             const payload = {
@@ -517,8 +617,8 @@
                 item: itemDigitado || (produtoEncontrado ? "" : "NÃO CADASTRADO"),
                 descricao: descricaoDigitada,
                 fornecedor: fornecedorDigitado,
-                linha: linhaDigitada,
-                familia: familiaDigitada,
+                linha: linhaSelecionada,
+                familia: familiaSelecionada,
                 custo: custoUnitarioFormatado,
                 totalPerda: totalPerdaCalculado,
                 quantidade: quantidade,
