@@ -41,7 +41,7 @@
         <div class="bg-blue-600 p-5 text-white flex justify-between items-center">
             <div>
                 <h1 class="text-xl font-bold">Coletor de Validade</h1>
-                <p class="text-xs text-blue-100 mt-1">Sessão active: <span id="txtLojaAtiva" class="font-bold underline"></span> | Operador: <span id="txtOperadorAtivo" class="font-bold"></span></p>
+                <p class="text-xs text-blue-100 mt-1">Sessão ativa: <span id="txtLojaAtiva" class="font-bold underline"></span> | Operador: <span id="txtOperadorAtivo" class="font-bold"></span></p>
             </div>
             <div class="flex space-x-2">
                 <button onclick="window.location.href='dashboard.html'" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 rounded-lg text-xs font-semibold transition">Ver Dashboard</button>
@@ -86,22 +86,22 @@
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
-                            <label class="block text-xs text-gray-500">Fornecedor / Linha</label>
-                            <input type="text" id="txtFornecedor" readonly class="w-full bg-transparent border-b border-gray-300 py-1 font-semibold text-sm focus:outline-none text-gray-700">
+                            <label class="block text-xs font-semibold text-gray-600 mb-0.5">Fornecedor / Linha <span class="text-[10px] text-blue-600">(Editável)</span></label>
+                            <input type="text" id="txtFornecedor" placeholder="Digite o fornecedor" class="w-full bg-white border border-gray-300 rounded-md px-2 py-1 font-semibold text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-500">Família</label>
+                            <label class="block text-xs text-gray-500 mb-0.5">Família</label>
                             <input type="text" id="txtFamilia" readonly class="w-full bg-transparent border-b border-gray-300 py-1 text-sm focus:outline-none text-gray-600">
                         </div>
                     </div>
                     
                     <div class="grid grid-cols-2 gap-3 pt-1">
                         <div>
-                            <label class="block text-xs text-gray-500">Custo Unitário (R$)</label>
-                            <input type="text" id="txtCusto" readonly class="w-full bg-transparent border-b border-gray-300 py-1 font-bold text-sm focus:outline-none text-gray-700">
+                            <label class="block text-xs font-semibold text-gray-600 mb-0.5">Custo Unitário (R$) <span class="text-[10px] text-blue-600">(Editável)</span></label>
+                            <input type="text" id="txtCusto" inputmode="decimal" placeholder="0,00" oninput="calcularTotalFinanceiro()" onblur="formatarCustoAoSair()" class="w-full bg-white border border-gray-300 rounded-md px-2 py-1 font-bold text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-500">Total Perda Estimada (R$)</label>
+                            <label class="block text-xs text-gray-500 mb-0.5">Total Perda Estimada (R$)</label>
                             <input type="text" id="txtTotalFinanceiro" readonly class="w-full bg-transparent border-b border-gray-300 py-1 font-black text-sm focus:outline-none text-emerald-600">
                         </div>
                     </div>
@@ -280,7 +280,6 @@
                     for (let i = 1; i < linhas.length; i++) {
                         if (!linhas[i].trim()) continue;
                         
-                        // CORRIGIDO: Removido o resíduo "lines[i] =" que causava erro de sintaxe oculto
                         const colunas = linhas[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^["']|["']$/g, '').trim());
                         
                         let codigo = colunas[idxCod];
@@ -350,6 +349,19 @@
             emPausaLeitura = false;
         }
 
+        function parseValorMonetario(texto) {
+            if (!texto) return 0;
+            let limpo = texto.toString().trim().replace(/[^\d.,]/g, '');
+            if (!limpo) return 0;
+            // Se tiver vírgula e ponto (ex: 1.250,50), remove pontos de milhar e troca vírgula por ponto
+            if (limpo.includes(',') && limpo.includes('.')) {
+                limpo = limpo.replace(/\./g, '').replace(',', '.');
+            } else if (limpo.includes(',')) {
+                limpo = limpo.replace(',', '.');
+            }
+            return parseFloat(limpo) || 0;
+        }
+
         function buscarProduto(codigo) {
             codigo = codigo.trim();
             if (!codigo) { resetarCamposCadastro(); return; }
@@ -369,25 +381,26 @@
                 document.getElementById('txtItemEDescricao').value = prod.item + (prod.descricao ? " - " + prod.descricao : "");
                 document.getElementById('txtFornecedor').value = prod.fornecedor + (prod.linha ? " - " + prod.linha : "");
                 document.getElementById('txtFamilia').value = prod.family || prod.familia;
-                document.getElementById('txtCusto').value = prod.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+                document.getElementById('txtCusto').value = prod.custo > 0 ? prod.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
                 
                 document.getElementById('txtItemEDescricao').dataset.itemBruto = prod.item;
                 document.getElementById('txtItemEDescricao').dataset.descricaoBruta = prod.descricao;
+                document.getElementById('txtItemEDescricao').dataset.fornecedorOriginal = prod.fornecedor + (prod.linha ? " - " + prod.linha : "");
                 document.getElementById('txtItemEDescricao').dataset.fornecedorReal = prod.fornecedor;
                 document.getElementById('txtItemEDescricao').dataset.linhaReal = prod.linha;
                 
                 calcularTotalFinanceiro();
             } else {
-                // Caso não encontre, permite continuar a coleta sem travar o operador
+                // Produto não encontrado: deixa fornecedor e custo limpos para preenchimento manual
                 produtoEncontrado = false;
                 card.className = "p-4 bg-red-50 rounded-xl border border-red-200 space-y-3";
-                statusTxt.innerText = "⚠️ ATENÇÃO: Produto não encontrado no cadastro!";
+                statusTxt.innerText = "⚠️ Produto não cadastrado — Preencha Fornecedor e Custo manualmente";
                 statusTxt.className = "text-xs font-bold text-red-600 uppercase tracking-wider block";
 
                 document.getElementById('txtItemEDescricao').value = "PRODUTO NÃO CADASTRADO";
-                document.getElementById('txtFornecedor').value = "-";
+                document.getElementById('txtFornecedor').value = "";
                 document.getElementById('txtFamilia').value = "-";
-                document.getElementById('txtCusto').value = "0,00";
+                document.getElementById('txtCusto').value = "";
                 document.getElementById('txtTotalFinanceiro').value = "0,00";
             }
 
@@ -409,10 +422,17 @@
         function calcularTotalFinanceiro() {
             const custoTexto = document.getElementById('txtCusto').value;
             const qtd = parseInt(document.getElementById('campoQtd').value) || 0;
-            if (custoTexto && produtoEncontrado) {
-                const custoNum = parseFloat(custoTexto.replace(/\./g, '').replace(',', '.'));
-                document.getElementById('txtTotalFinanceiro').value = (custoNum * qtd).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+            const custoNum = parseValorMonetario(custoTexto);
+            document.getElementById('txtTotalFinanceiro').value = (custoNum * qtd).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatarCustoAoSair() {
+            const campoCusto = document.getElementById('txtCusto');
+            const custoNum = parseValorMonetario(campoCusto.value);
+            if (campoCusto.value.trim() !== "") {
+                campoCusto.value = custoNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             }
+            calcularTotalFinanceiro();
         }
 
         function salvarColeta() {
@@ -423,22 +443,48 @@
 
             if (!codigo || quantidade <= 0 || !validadeInput) { alert("Preencha todos os campos corretamente."); return; }
 
+            // Garante cálculo atualizado antes de salvar
+            calcularTotalFinanceiro();
+
             const [ano, mes, dia] = validadeInput.split('-');
             const dataValidadeFormatada = `${dia}/${mes}/${ano}`;
 
+            const fornecedorDigitado = document.getElementById('txtFornecedor').value.trim();
+            const totalPerdaCalculado = document.getElementById('txtTotalFinanceiro').value || "0,00";
+            const custoUnitarioFormatado = parseValorMonetario(document.getElementById('txtCusto').value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            let fornecedorEnvio = fornecedorDigitado;
+            let linhaEnvio = "";
+
+            if (produtoEncontrado && fornecedorDigitado === document.getElementById('txtItemEDescricao').dataset.fornecedorOriginal) {
+                fornecedorEnvio = document.getElementById('txtItemEDescricao').dataset.fornecedorReal || '';
+                linhaEnvio = document.getElementById('txtItemEDescricao').dataset.linhaReal || '';
+            } else if (fornecedorDigitado.includes(" - ")) {
+                const partes = fornecedorDigitado.split(" - ");
+                fornecedorEnvio = partes[0].trim();
+                linhaEnvio = partes.slice(1).join(" - ").trim();
+            }
+
             let payload = {
-                loja: lojaSessao, usuario: usuarioLogado, codigoBarras: codigo, validade: dataValidadeFormatada, quantidade: quantidade
+                loja: lojaSessao,
+                usuario: usuarioLogado,
+                codigoBarras: codigo,
+                validade: dataValidadeFormatada,
+                quantidade: quantidade,
+                fornecedor: fornecedorEnvio,
+                linha: linhaEnvio,
+                custo: custoUnitarioFormatado,
+                totalPerda: totalPerdaCalculado
             };
 
             if (produtoEncontrado) {
                 payload.item = document.getElementById('txtItemEDescricao').dataset.itemBruto || '';
                 payload.descricao = document.getElementById('txtItemEDescricao').dataset.descricaoBruta || '';
-                payload.fornecedor = document.getElementById('txtItemEDescricao').dataset.fornecedorReal || '';
-                payload.linha = document.getElementById('txtItemEDescricao').dataset.linhaReal || '';
                 payload.familia = document.getElementById('txtFamilia').value;
-                payload.totalPerda = document.getElementById('txtTotalFinanceiro').value;
             } else {
-                payload.item = "NÃO CADASTRADO"; payload.descricao = ""; payload.fornecedor = ""; payload.linha = ""; payload.familia = ""; payload.totalPerda = "0,00";
+                payload.item = "NÃO CADASTRADO";
+                payload.descricao = "";
+                payload.familia = "";
             }
 
             btn.disabled = true;
