@@ -290,6 +290,15 @@
             });
         }
 
+        function normalizarCabecalho(texto) {
+            return texto
+                .replace(/^["']|["']$/g, '')
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLowerCase();
+        }
+
         function inicializarBaseCadastro() {
             fetch(CADASTRO_URL)
                 .then(response => response.text())
@@ -297,14 +306,16 @@
                     const linhas = text.split(/\r?\n/);
                     if (linhas.length < 2) return;
 
-                    const cabecalho = linhas[0].split(',').map(c => c.replace(/^["']|["']$/g, '').trim().toLowerCase());
-                    const idxCod = cabecalho.indexOf('codigo');
-                    const idxItem = cabecalho.indexOf('item');
-                    const idxDesc = cabecalho.indexOf('descricao');
-                    const idxForn = cabecalho.indexOf('fornecedor');
-                    const idxLinha = cabecalho.indexOf('linha');
-                    const idxFam = cabecalho.indexOf('familia');
-                    const idxCusto = cabecalho.indexOf('custo');
+                    const cabecalho = linhas[0].split(',').map(c => normalizarCabecalho(c));
+                    const idxCod = cabecalho.findIndex(c => c === 'codigo' || c === 'cod' || c === 'ean' || c.includes('codigo'));
+                    const idxItem = cabecalho.findIndex(c => c === 'item' || c === 'sku' || c === 'cod_item');
+                    const idxDesc = cabecalho.findIndex(c => c === 'descricao' || c === 'produto' || c === 'nome');
+                    const idxForn = cabecalho.findIndex(c => c === 'fornecedor' || c === 'forn' || c === 'fabricante');
+                    const idxLinha = cabecalho.findIndex(c => c === 'linha' || c === 'linha_produto' || c === 'categoria');
+                    const idxFam = cabecalho.findIndex(c => c === 'familia' || c === 'grupo' || c === 'secao');
+                    const idxCusto = cabecalho.findIndex(c => c === 'custo' || c === 'custo_unitario' || c.includes('custo'));
+
+                    console.log("Colunas Cadastro mapeadas:", { idxCod, idxItem, idxDesc, idxForn, idxLinha, idxFam, idxCusto });
 
                     const setLinhas = new Set();
                     const setFamilias = new Set();
@@ -314,22 +325,24 @@
                         
                         const colunas = linhas[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^["']|["']$/g, '').trim());
                         
+                        const fornecedorVal = idxForn !== -1 ? (colunas[idxForn] || '').trim() : '';
                         const linhaVal = idxLinha !== -1 ? (colunas[idxLinha] || '').trim() : '';
                         const familiaVal = idxFam !== -1 ? (colunas[idxFam] || '').trim() : '';
+
                         if (linhaVal) setLinhas.add(linhaVal);
                         if (familiaVal) setFamilias.add(familiaVal);
 
-                        let codigo = colunas[idxCod];
+                        let codigo = idxCod !== -1 ? colunas[idxCod] : '';
                         if (codigo) {
                             codigo = codigo.replace(/^["']|["']$/g, '').trim();
                             
                             baseProdutos[codigo] = {
-                                item: colunas[idxItem] || '',
-                                descricao: colunas[idxDesc] || '',
-                                fornecedor: colunas[idxForn] || '',
+                                item: idxItem !== -1 ? (colunas[idxItem] || '') : '',
+                                descricao: idxDesc !== -1 ? (colunas[idxDesc] || '') : '',
+                                fornecedor: fornecedorVal,
                                 linha: linhaVal,
                                 familia: familiaVal,
-                                custo: colunas[idxCusto] ? parseFloat(colunas[idxCusto].replace(/\./g, '').replace(',', '.')) || 0 : 0
+                                custo: (idxCusto !== -1 && colunas[idxCusto]) ? parseFloat(colunas[idxCusto].replace(/\./g, '').replace(',', '.')) || 0 : 0
                             };
                         }
                     }
@@ -420,7 +433,6 @@
             const custoLbl = document.getElementById('lblCustoUnitario');
 
             if (naoCadastrado) {
-                // Item não cadastrado: Descrição, Fornecedor, Linha, Família e Custo Unitário são obrigatórios
                 itemInput.readOnly = true;
                 itemInput.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-600 focus:outline-none";
                 itemLbl.innerHTML = `Item`;
@@ -443,7 +455,6 @@
                 custoInput.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-bold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
                 custoLbl.innerHTML = `Custo Unitário (R$) <span class="text-red-600">*</span>`;
             } else {
-                // Item cadastrado: mantém dados da base e permite ajuste manual em Fornecedor e Custo
                 itemInput.readOnly = true;
                 itemInput.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
                 itemLbl.innerHTML = `Item`;
