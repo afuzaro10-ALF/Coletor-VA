@@ -70,51 +70,59 @@
                 </button>
 
                 <div id="cardCadastro" class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-3 transition-colors duration-300">
-                    <span id="txtStatusCadastro" class="text-xs font-bold text-blue-500 uppercase tracking-wider block">Dados do Cadastro Localizado</span>
-                    
-                    <div class="border-b border-gray-200 pb-2">
-                        <label class="block text-xs text-gray-500">Código de Barras Coletado</label>
-                        <input type="text" id="txtCodigoExibicao" readonly class="w-full bg-transparent py-0.5 font-mono font-black text-sm text-blue-700 focus:outline-none">
+                    <span id="txtStatusCadastro" class="text-xs font-bold text-blue-600 uppercase tracking-wider block">Dados do Cadastro Localizado</span>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Código de Barras Coletado</label>
+                        <input type="text" id="campoCodigoColetado" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-mono font-black text-sm text-blue-700 focus:outline-none">
                     </div>
 
-                    <div class="grid grid-cols-1 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs text-gray-500">Item / Descrição</label>
-                            <input type="text" id="txtItemEDescricao" readonly class="w-full bg-transparent border-b border-gray-300 py-1 font-semibold text-sm focus:outline-none text-gray-700">
+                            <label id="lblItem" class="block text-xs font-semibold text-gray-600 mb-1">Item</label>
+                            <input type="text" id="campoItem" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label id="lblDescricao" class="block text-xs font-semibold text-gray-600 mb-1">Descrição</label>
+                            <input type="text" id="campoDescricao" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none">
                         </div>
                     </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-0.5">Fornecedor / Linha <span class="text-[10px] text-blue-600">(Editável)</span></label>
-                            <input type="text" id="txtFornecedor" placeholder="Digite o fornecedor" class="w-full bg-white border border-gray-300 rounded-md px-2 py-1 font-semibold text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+                            <label id="lblFornecedor" class="block text-xs font-semibold text-gray-600 mb-1">Fornecedor</label>
+                            <input type="text" id="campoFornecedor" placeholder="Informe o fornecedor" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-500 mb-0.5">Família</label>
-                            <input type="text" id="txtFamilia" readonly class="w-full bg-transparent border-b border-gray-300 py-1 text-sm focus:outline-none text-gray-600">
+                            <label id="lblLinha" class="block text-xs font-semibold text-gray-600 mb-1">Linha</label>
+                            <input type="text" id="campoLinha" readonly placeholder="Informe a linha" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label id="lblFamilia" class="block text-xs font-semibold text-gray-600 mb-1">Família</label>
+                            <input type="text" id="campoFamilia" readonly placeholder="Informe a família" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-800 focus:outline-none">
                         </div>
                     </div>
-                    
-                    <div class="grid grid-cols-2 gap-3 pt-1">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-600 mb-0.5">Custo Unitário (R$) <span class="text-[10px] text-blue-600">(Editável)</span></label>
-                            <input type="text" id="txtCusto" inputmode="decimal" placeholder="0,00" oninput="calcularTotalFinanceiro()" onblur="formatarCustoAoSair()" class="w-full bg-white border border-gray-300 rounded-md px-2 py-1 font-bold text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+                            <label id="lblCustoUnitario" class="block text-xs font-semibold text-gray-600 mb-1">Custo Unitário (R$)</label>
+                            <input type="text" id="campoCustoUnitario" inputmode="decimal" placeholder="0,00" oninput="calcularTotalFinanceiro()" onblur="formatarCustoAoSair()" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg font-bold text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-500 mb-0.5">Total Perda Estimada (R$)</label>
-                            <input type="text" id="txtTotalFinanceiro" readonly class="w-full bg-transparent border-b border-gray-300 py-1 font-black text-sm focus:outline-none text-emerald-600">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Total Perda Estimada (R$)</label>
+                            <input type="text" id="campoTotalPerdaEstimada" readonly class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-black text-sm text-emerald-700 focus:outline-none">
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-600 mb-1">Quantidade</label>
-                        <input type="number" id="campoQtd" value="1" min="1" oninput="calcularTotalFinanceiro()" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                        <input type="number" id="campoQtd" value="1" min="1" oninput="calcularTotalFinanceiro()" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-gray-600 mb-1">Data de Vencimento</label>
-                        <input type="date" id="campoValidade" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Data de Validade</label>
+                        <input type="date" id="campoValidade" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm font-semibold">
                     </div>
                 </div>
 
@@ -353,7 +361,6 @@
             if (!texto) return 0;
             let limpo = texto.toString().trim().replace(/[^\d.,]/g, '');
             if (!limpo) return 0;
-            // Se tiver vírgula e ponto (ex: 1.250,50), remove pontos de milhar e troca vírgula por ponto
             if (limpo.includes(',') && limpo.includes('.')) {
                 limpo = limpo.replace(/\./g, '').replace(',', '.');
             } else if (limpo.includes(',')) {
@@ -362,11 +369,52 @@
             return parseFloat(limpo) || 0;
         }
 
+        function configurarModoEdicao(permitirTodos) {
+            const camposBloqueaveisQuandoCadastrado = [
+                { id: 'campoItem', lbl: 'lblItem', baseLabel: 'Item' },
+                { id: 'campoDescricao', lbl: 'lblDescricao', baseLabel: 'Descrição' },
+                { id: 'campoLinha', lbl: 'lblLinha', baseLabel: 'Linha' },
+                { id: 'campoFamilia', lbl: 'lblFamilia', baseLabel: 'Família' }
+            ];
+
+            camposBloqueaveisQuandoCadastrado.forEach(item => {
+                const input = document.getElementById(item.id);
+                const label = document.getElementById(item.lbl);
+                if (permitirTodos) {
+                    input.readOnly = false;
+                    input.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
+                    label.innerHTML = `${item.baseLabel} <span class="text-[10px] text-red-600">(Editável)</span>`;
+                } else {
+                    input.readOnly = true;
+                    input.className = "w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:outline-none";
+                    label.innerHTML = item.baseLabel;
+                }
+            });
+
+            // Fornecedor e Custo Unitário permanecem sempre editáveis
+            const fornInput = document.getElementById('campoFornecedor');
+            const fornLbl = document.getElementById('lblFornecedor');
+            const custoInput = document.getElementById('campoCustoUnitario');
+            const custoLbl = document.getElementById('lblCustoUnitario');
+
+            if (permitirTodos) {
+                fornInput.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
+                fornLbl.innerHTML = `Fornecedor <span class="text-[10px] text-red-600">(Editável)</span>`;
+                custoInput.className = "w-full px-3 py-2 bg-white border border-red-300 rounded-lg font-bold text-sm text-gray-800 focus:ring-2 focus:ring-red-500 focus:outline-none";
+                custoLbl.innerHTML = `Custo Unitário (R$) <span class="text-[10px] text-red-600">(Editável)</span>`;
+            } else {
+                fornInput.className = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none";
+                fornLbl.innerHTML = `Fornecedor <span class="text-[10px] text-blue-600">(Editável)</span>`;
+                custoInput.className = "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg font-bold text-sm text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none";
+                custoLbl.innerHTML = `Custo Unitário (R$) <span class="text-[10px] text-blue-600">(Editável)</span>`;
+            }
+        }
+
         function buscarProduto(codigo) {
             codigo = codigo.trim();
             if (!codigo) { resetarCamposCadastro(); return; }
 
-            document.getElementById('txtCodigoExibicao').value = codigo;
+            document.getElementById('campoCodigoColetado').value = codigo;
 
             const prod = baseProdutos[codigo];
             const card = document.getElementById('cardCadastro');
@@ -376,32 +424,35 @@
                 produtoEncontrado = true;
                 card.className = "p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-3";
                 statusTxt.innerText = "Dados do Cadastro Localizado";
-                statusTxt.className = "text-xs font-bold text-blue-500 uppercase tracking-wider block";
+                statusTxt.className = "text-xs font-bold text-blue-600 uppercase tracking-wider block";
 
-                document.getElementById('txtItemEDescricao').value = prod.item + (prod.descricao ? " - " + prod.descricao : "");
-                document.getElementById('txtFornecedor').value = prod.fornecedor + (prod.linha ? " - " + prod.linha : "");
-                document.getElementById('txtFamilia').value = prod.family || prod.familia;
-                document.getElementById('txtCusto').value = prod.custo > 0 ? prod.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
-                
-                document.getElementById('txtItemEDescricao').dataset.itemBruto = prod.item;
-                document.getElementById('txtItemEDescricao').dataset.descricaoBruta = prod.descricao;
-                document.getElementById('txtItemEDescricao').dataset.fornecedorOriginal = prod.fornecedor + (prod.linha ? " - " + prod.linha : "");
-                document.getElementById('txtItemEDescricao').dataset.fornecedorReal = prod.fornecedor;
-                document.getElementById('txtItemEDescricao').dataset.linhaReal = prod.linha;
-                
+                configurarModoEdicao(false);
+
+                document.getElementById('campoItem').value = prod.item;
+                document.getElementById('campoDescricao').value = prod.descricao;
+                document.getElementById('campoFornecedor').value = prod.fornecedor;
+                document.getElementById('campoLinha').value = prod.linha;
+                document.getElementById('campoFamilia').value = prod.familia;
+                document.getElementById('campoCustoUnitario').value = prod.custo > 0
+                    ? prod.custo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    : "";
+
                 calcularTotalFinanceiro();
             } else {
-                // Produto não encontrado: deixa fornecedor e custo limpos para preenchimento manual
                 produtoEncontrado = false;
                 card.className = "p-4 bg-red-50 rounded-xl border border-red-200 space-y-3";
-                statusTxt.innerText = "⚠️ Produto não cadastrado — Preencha Fornecedor e Custo manualmente";
+                statusTxt.innerText = "⚠️ Produto não cadastrado — Preencha todos os campos manualmente";
                 statusTxt.className = "text-xs font-bold text-red-600 uppercase tracking-wider block";
 
-                document.getElementById('txtItemEDescricao').value = "PRODUTO NÃO CADASTRADO";
-                document.getElementById('txtFornecedor').value = "";
-                document.getElementById('txtFamilia').value = "-";
-                document.getElementById('txtCusto').value = "";
-                document.getElementById('txtTotalFinanceiro').value = "0,00";
+                configurarModoEdicao(true);
+
+                document.getElementById('campoItem').value = "";
+                document.getElementById('campoDescricao').value = "";
+                document.getElementById('campoFornecedor').value = "";
+                document.getElementById('campoLinha').value = "";
+                document.getElementById('campoFamilia').value = "";
+                document.getElementById('campoCustoUnitario').value = "";
+                document.getElementById('campoTotalPerdaEstimada').value = "0,00";
             }
 
             avancarParaFormulario();
@@ -409,25 +460,28 @@
 
         function resetarCamposCadastro() {
             produtoEncontrado = false;
-            document.getElementById('txtCodigoExibicao').value = '';
+            configurarModoEdicao(false);
+            document.getElementById('campoCodigoColetado').value = '';
             document.getElementById('cardCadastro').className = "p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-3";
             document.getElementById('txtStatusCadastro').innerText = "Dados do Cadastro Localizado";
-            document.getElementById('txtItemEDescricao').value = '';
-            document.getElementById('txtFornecedor').value = '';
-            document.getElementById('txtFamilia').value = '';
-            document.getElementById('txtCusto').value = '';
-            document.getElementById('txtTotalFinanceiro').value = '';
+            document.getElementById('campoItem').value = '';
+            document.getElementById('campoDescricao').value = '';
+            document.getElementById('campoFornecedor').value = '';
+            document.getElementById('campoLinha').value = '';
+            document.getElementById('campoFamilia').value = '';
+            document.getElementById('campoCustoUnitario').value = '';
+            document.getElementById('campoTotalPerdaEstimada').value = '';
         }
 
         function calcularTotalFinanceiro() {
-            const custoTexto = document.getElementById('txtCusto').value;
+            const custoTexto = document.getElementById('campoCustoUnitario').value;
             const qtd = parseInt(document.getElementById('campoQtd').value) || 0;
             const custoNum = parseValorMonetario(custoTexto);
-            document.getElementById('txtTotalFinanceiro').value = (custoNum * qtd).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('campoTotalPerdaEstimada').value = (custoNum * qtd).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
         function formatarCustoAoSair() {
-            const campoCusto = document.getElementById('txtCusto');
+            const campoCusto = document.getElementById('campoCustoUnitario');
             const custoNum = parseValorMonetario(campoCusto.value);
             if (campoCusto.value.trim() !== "") {
                 campoCusto.value = custoNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -437,55 +491,39 @@
 
         function salvarColeta() {
             const btn = document.getElementById('btnSalvar');
-            const codigo = document.getElementById('campoCodigo').value.trim();
+            const codigo = document.getElementById('campoCodigoColetado').value.trim() || document.getElementById('campoCodigo').value.trim();
             const validadeInput = document.getElementById('campoValidade').value;
             const quantidade = parseInt(document.getElementById('campoQtd').value) || 0;
 
             if (!codigo || quantidade <= 0 || !validadeInput) { alert("Preencha todos os campos corretamente."); return; }
 
-            // Garante cálculo atualizado antes de salvar
             calcularTotalFinanceiro();
 
             const [ano, mes, dia] = validadeInput.split('-');
             const dataValidadeFormatada = `${dia}/${mes}/${ano}`;
 
-            const fornecedorDigitado = document.getElementById('txtFornecedor').value.trim();
-            const totalPerdaCalculado = document.getElementById('txtTotalFinanceiro').value || "0,00";
-            const custoUnitarioFormatado = parseValorMonetario(document.getElementById('txtCusto').value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const itemDigitado = document.getElementById('campoItem').value.trim();
+            const descricaoDigitada = document.getElementById('campoDescricao').value.trim();
+            const fornecedorDigitado = document.getElementById('campoFornecedor').value.trim();
+            const linhaDigitada = document.getElementById('campoLinha').value.trim();
+            const familiaDigitada = document.getElementById('campoFamilia').value.trim();
+            const custoUnitarioFormatado = parseValorMonetario(document.getElementById('campoCustoUnitario').value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const totalPerdaCalculado = document.getElementById('campoTotalPerdaEstimada').value || "0,00";
 
-            let fornecedorEnvio = fornecedorDigitado;
-            let linhaEnvio = "";
-
-            if (produtoEncontrado && fornecedorDigitado === document.getElementById('txtItemEDescricao').dataset.fornecedorOriginal) {
-                fornecedorEnvio = document.getElementById('txtItemEDescricao').dataset.fornecedorReal || '';
-                linhaEnvio = document.getElementById('txtItemEDescricao').dataset.linhaReal || '';
-            } else if (fornecedorDigitado.includes(" - ")) {
-                const partes = fornecedorDigitado.split(" - ");
-                fornecedorEnvio = partes[0].trim();
-                linhaEnvio = partes.slice(1).join(" - ").trim();
-            }
-
-            let payload = {
+            const payload = {
                 loja: lojaSessao,
                 usuario: usuarioLogado,
                 codigoBarras: codigo,
-                validade: dataValidadeFormatada,
-                quantidade: quantidade,
-                fornecedor: fornecedorEnvio,
-                linha: linhaEnvio,
+                item: itemDigitado || (produtoEncontrado ? "" : "NÃO CADASTRADO"),
+                descricao: descricaoDigitada,
+                fornecedor: fornecedorDigitado,
+                linha: linhaDigitada,
+                familia: familiaDigitada,
                 custo: custoUnitarioFormatado,
-                totalPerda: totalPerdaCalculado
+                totalPerda: totalPerdaCalculado,
+                quantidade: quantidade,
+                validade: dataValidadeFormatada
             };
-
-            if (produtoEncontrado) {
-                payload.item = document.getElementById('txtItemEDescricao').dataset.itemBruto || '';
-                payload.descricao = document.getElementById('txtItemEDescricao').dataset.descricaoBruta || '';
-                payload.familia = document.getElementById('txtFamilia').value;
-            } else {
-                payload.item = "NÃO CADASTRADO";
-                payload.descricao = "";
-                payload.familia = "";
-            }
 
             btn.disabled = true;
             btn.innerText = "⏳ Gravando na Planilha...";
